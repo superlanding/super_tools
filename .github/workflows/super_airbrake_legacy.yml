@@ -1,4 +1,4 @@
-# 2.x 線（一頁商店用）的 SuperAirbrake 測試：Ruby 2.6.7／Rails 5.2.8／airbrake 13.0.1
+# 2.x 線的 SuperAirbrake 舊環境測試：Ruby 2.6／Rails 5.2／airbrake 13
 # lib/super_airbrake 與 master 保持一致，master 的 test.yml 也有同一個 job
 name: SuperAirbrake (legacy)
 

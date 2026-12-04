@@ -1,6 +1,6 @@
 # SuperAirbrake 使用教學
 
-把 Airbrake 的設定與 filter（遮罩敏感資料、忽略雜訊、效能門檻、proxy timeout、登入者資訊…）收成一份 DSL，讓一頁商店（landing）、火箭快遞（xdelivery）、EIP 共用同一套規則，不再各自複製 `airbrake_helper.rb`。
+把 Airbrake 的設定與 filter（遮罩敏感資料、忽略雜訊、效能門檻、proxy timeout、登入者資訊…）收成一份 DSL，讓各專案共用同一套規則，不必各自維護一份 initializer。
 
 - 每條規則都有穩定的名稱，可以單獨 `rule`（開＋調參數）、`enable`、`disable`、`replace`。
 - 專案自訂的規則用 `ignore`／`filter`／`performance_filter`／`use`／`register` 加，不用改 gem。
@@ -15,10 +15,10 @@
 4. [內建規則](#4-內建規則)
 5. [`c.ignore`：宣告式忽略](#5-cignore宣告式忽略)
 6. [自訂規則：filter／performance_filter／use／register／replace](#6-自訂規則)
-7. [三個專案的 initializer 範例](#7-三個專案的-initializer-範例)
+7. [initializer 範例](#7-initializer-範例)
 8. [除錯：rules／explain](#8-除錯rulesexplain)
 9. [測試](#9-測試)
-10. [相容性與 landing（2.x 線）](#10-相容性與-landing2x-線)
+10. [相容性與 2.x 線](#10-相容性與-2x-線)
 11. [Airbrake filter 執行順序（進階）](#11-airbrake-filter-執行順序進階)
 
 ## 1. 安裝與載入
@@ -193,8 +193,7 @@ c.ignore(*exceptions,                         # 例外類別或名稱字串，�
 範例：
 
 ```ruby
-# landing PR #2344：後台的 RecordNotFound 不報；金流回呼（admin/payment 不繼承 Admin::BaseController）、
-# system/（繼承 Admin::BaseController 但 path 不是 admin/）、前台、job 照報
+# 後台的 RecordNotFound 不報；不繼承該 base、或 path 不是 admin/ 的（前台、job）照報
 c.ignore "ActiveRecord::RecordNotFound", name: :admin_not_found,
          controller: "Admin::BaseController", controller_path: %r{\Aadmin/}
 
@@ -290,105 +289,78 @@ c.after_install do |notifier|
 end
 ```
 
-## 7. 三個專案的 initializer 範例
-
-以下是「行為零變更」的遷移寫法（遷移 PR 另外開，這個 gem PR 不改任何專案）。
-
-### landing（一頁商店）
+## 7. initializer 範例
 
 ```ruby
 require "super_airbrake"
 
-SuperAirbrake.configure do |c|
-  c.project_id  = Figaro.env.AIRBRAKE_PROJECT_ID
-  c.project_key = Figaro.env.AIRBRAKE_PROJECT_KEY
-  c.ignore_environments      = %i[development test staging]
-  c.performance_stats        = (Figaro.env.domain == "app.super-landing.com")
-  c.performance_threshold_ms = 1500
-  c.query_stats              = :skip_fast          # 取代 patch_airbrake_skip_fast_query.rb
-
-  # 靜態清單（今天的 AIRBRAKE_BLOCKLIST_KEYS）；不補 authorization 以維持現狀
-  c.rule :blocklist, source: :static, authorization: false, keys: [
-    /password/i, /token/i, /secret/i, /access_?key/i, /key\z/i, /hash_?(iv|[ab]\d)/i, /check_?code/i,
-    /\AHTTP_COOKIE\z/, /\Awarden\./, /\Asession_id\z/, /\Aemail\z/, /\Alogin\z/
-  ]
-
-  c.disable :invalid_mime       # 今天 landing 沒有，之後評估開啟
-  c.disable :retryable_jobs     # individual_partial 有 retry: 5，開了會吞掉重試期間的通報
-
-  # 嚴格零變更：今天 landing 沒送 app_version
-  c.app_version       = nil
-  c.sync_revision_env = false
-
-  # PR #2344：後台 RecordNotFound 不通報
-  c.ignore "ActiveRecord::RecordNotFound", name: :admin_not_found,
-           controller: "Admin::BaseController", controller_path: %r{\Aadmin/}
-
-  # 留在 landing：Notifications 版 proxy timeout（50 秒抓 backtrace）
-  c.after_install do
-    ActiveSupport::Notifications.subscribe("start_processing.action_controller") do |*args|
-      RequestOverProxyTimeout.watch(ActiveSupport::Notifications::Event.new(*args).payload)
-    end
-    ActiveSupport::Notifications.subscribe("process_action.action_controller") do |*args|
-      RequestOverProxyTimeout.check(ActiveSupport::Notifications::Event.new(*args))
-    end
-  end
-end
-```
-
-### xdelivery（火箭快遞）
-
-```ruby
-require "super_airbrake"
-
-# 與 config/deploy.production.yml 的 proxy response_timeout 同步
 class RequestOverProxyTimeout < StandardError
   THRESHOLD_MS = 180_000
 end
 
 SuperAirbrake.configure do |c|
-  c.project_id  = Figaro.env.AIRBRAKE_PROJECT_ID
-  c.project_key = Figaro.env.AIRBRAKE_PROJECT_KEY
+  c.project_id  = ENV["AIRBRAKE_PROJECT_ID"]
+  c.project_key = ENV["AIRBRAKE_PROJECT_KEY"]
   c.ignore_environments      = %i[development test staging]
   c.timeout                  = 10
   c.performance_stats        = true
   c.performance_threshold_ms = 4000
 
   c.rule :web_not_found
-  c.rule :proxy_timeout, threshold_ms: RequestOverProxyTimeout::THRESHOLD_MS, error_class: RequestOverProxyTimeout
+  c.rule :proxy_timeout, threshold_ms: RequestOverProxyTimeout::THRESHOLD_MS,
+                         error_class: RequestOverProxyTimeout
   c.rule :current_session, with: -> {
     user = Current.user
-    user ? { user_id: user.id, email: user.email, username: user.username, nickname: user.nickname } : "Unknown User"
+    user ? { user_id: user.id, email: user.email } : "Unknown User"
   }
 
-  c.disable :referer_blocklist          # 今天沒有；開了是資安加分，另案處理
+  # 預設開、這個專案還不想用的規則可以關掉
+  c.disable :referer_blocklist
 end
 ```
 
-### EIP
+靜態 blocklist、關掉部分預設規則、宣告式忽略的寫法：
 
 ```ruby
 require "super_airbrake"
 
 SuperAirbrake.configure do |c|
-  c.project_id  = Setting.airbrake_project_id  if Setting.airbrake_project_id?
-  c.project_key = Setting.airbrake_project_key if Setting.airbrake_project_key?
+  c.project_id  = ENV["AIRBRAKE_PROJECT_ID"]
+  c.project_key = ENV["AIRBRAKE_PROJECT_KEY"]
+  c.performance_threshold_ms = 1500
+  c.query_stats              = :skip_fast   # 低於門檻的 SQL 不抓堆疊
+
+  c.rule :blocklist, source: :static, authorization: false, keys: [
+    /password/i, /token/i, /secret/i
+  ]
+
+  c.disable :invalid_mime
+  c.disable :retryable_jobs   # 有手動 retry 的 job 時，開了會吞掉重試期間的通報
+  c.app_version       = nil
+  c.sync_revision_env = false
+
+  c.ignore "ActiveRecord::RecordNotFound", name: :admin_not_found,
+           controller: "Admin::BaseController", controller_path: %r{\Aadmin/}
+
+  # 效能統計關閉時，proxy timeout 可用 Notifications 另外處理
+  c.after_install do
+    ActiveSupport::Notifications.subscribe("process_action.action_controller") do |*args|
+      # ...
+    end
+  end
+end
+```
+
+關掉 SQL 查詢統計（每句 SQL 都跑 `Kernel.caller` 時成本高）：
+
+```ruby
+SuperAirbrake.configure do |c|
+  c.project_id  = ENV["AIRBRAKE_PROJECT_ID"]
+  c.project_key = ENV["AIRBRAKE_PROJECT_KEY"]
   c.performance_stats        = true
   c.performance_threshold_ms = 1500
-  c.query_stats              = false     # ActiveRecordSubscriber 對每句 SQL 呼叫 Kernel.caller 太貴
-
+  c.query_stats              = false
   c.rule :web_not_found
-  c.rule :current_session, with: -> {
-    if (user = Current.user)
-      employee = user.employee
-      { user_id: user.id, email: user.email, no: employee.employee_no, fullname: employee.fullname,
-        dept_name: employee.dept_name, title: employee.dept_title }
-    else
-      "Unknow User"
-    end
-  }
-
-  c.disable :referer_blocklist           # 同 xdelivery
 end
 ```
 
@@ -440,20 +412,19 @@ notifier.super_airbrake_config.explain        # 這份設定的 explain
 # 現代環境（與其他工具同一組 gemfile）
 BUNDLE_GEMFILE=gemfiles/ruby_3.4_rails_8.1.gemfile bundle exec rake super_airbrake
 
-# 舊環境（對齊 landing：Ruby 2.6.7 / Rails 5.2.8 / airbrake 13.0.1 / airbrake-ruby 6.1.0 / Sidekiq 5.2.8）
+# 舊環境（Ruby 2.6 / Rails 5.2 / airbrake 13，見 gemfiles/super_airbrake_legacy.gemfile）
 BUNDLE_GEMFILE=gemfiles/super_airbrake_legacy.gemfile bundle exec rake super_airbrake
 ```
 
-## 10. 相容性與 landing（2.x 線）
+## 10. 相容性與 2.x 線
 
 | 環境 | Ruby | Rails | airbrake／airbrake-ruby | 狀態 |
 | --- | --- | --- | --- | --- |
-| landing | 2.6.7 | 5.2.8 | 13.0.1／6.1.0 | CI `super_airbrake_legacy` job |
+| 舊環境 CI（`super_airbrake_legacy`） | 2.6 | 5.2 | 13.0／6.1 | CI job |
 | super_tools CI 矩陣 | 2.7 ～ 3.4 | 6.1 ～ 8.1 | 13.x／6.x | CI `test` job（`rake t super_airbrake`） |
-| xdelivery／EIP | 4.0.10 | 8.1 | 13.0.5／6.2.x | 本機驗證 |
 
 - `lib/super_airbrake/` 用 Ruby 2.6 相容語法，只依賴 `airbrake`、`active_support`（`actionpack` 有載入時才用 `ExceptionWrapper` 判斷 status），不依賴 super_tools 的其他模組。
-- super_tools 4.x 要求 Ruby >= 2.7、Rails >= 6.1，**landing 不能直接升到 4.x**。landing 的用法是 2.x 回植線：從 landing 目前鎖的 `feat-beyond-modal`（2.0.0）開 `release-2.x`，把 `lib/super_airbrake.rb`、`lib/super_airbrake/`、測試與 `gemfiles/super_airbrake_legacy.gemfile` **原封不動**搬過去，版號 2.1.0 並打 tag `v2.1.0`，landing 的 Gemfile 改成 `tag: "v2.1.0"`。兩條線的 `lib/super_airbrake/` 保持 byte-for-byte 相同。
+- super_tools 4.x 要求 Ruby >= 2.7、Rails >= 6.1。仍在更舊組合的應用程式可以使用 2.x 維護線（2.1.0 起包含 SuperAirbrake）。兩條線的 `lib/super_airbrake/` 保持相同。
 
 ## 11. Airbrake filter 執行順序（進階）
 
