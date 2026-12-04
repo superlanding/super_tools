@@ -133,3 +133,19 @@ end
         .modal-footer= footer_html
 
 ```
+
+# SuperAirbrake
+
+Airbrake 共用的通報規則（遮罩、忽略雜訊、效能門檻、proxy timeout、登入者資訊）。不會被 `require "super_tools"` 自動載入，專案在 `config/initializers/airbrake.rb` 自己 `require "super_airbrake"`。
+
+```ruby
+require "super_airbrake"
+
+SuperAirbrake.configure do |c|
+  c.project_id  = ENV["AIRBRAKE_PROJECT_ID"]
+  c.project_key = ENV["AIRBRAKE_PROJECT_KEY"]
+  c.ignore "ActiveRecord::RecordNotFound", controller: "Admin::BaseController"
+end
+```
+
+完整說明見 [docs/super_airbrake.md](docs/super_airbrake.md)。2.x 線（2.1.0 起）的 `lib/super_airbrake/` 與 master（4.1.0 起）相同，測試：`BUNDLE_GEMFILE=gemfiles/super_airbrake_legacy.gemfile bundle exec rake super_airbrake`。
