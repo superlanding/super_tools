@@ -1,0 +1,27 @@
+# 2.x 線的 SuperAirbrake 舊環境測試：Ruby 2.6／Rails 5.2／airbrake 13
+# lib/super_airbrake 與 master 保持一致，master 的 test.yml 也有同一個 job
+name: SuperAirbrake (legacy)
+
+on:
+  push:
+    branches: [feat-beyond-modal]
+  pull_request:
+
+jobs:
+  super_airbrake_legacy:
+    runs-on: ubuntu-22.04
+    env:
+      BUNDLE_GEMFILE: gemfiles/super_airbrake_legacy.gemfile
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 1
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '2.6.7'
+          bundler-cache: true
+      - name: 版本
+        run: |
+          ruby -v
+          bundle exec ruby -e 'puts Gem.loaded_specs.values_at("airbrake", "airbrake-ruby", "actionpack", "activesupport", "sidekiq").map { |s| [s.name, s.version].join(" ") }'
+      - run: bundle exec rake super_airbrake
