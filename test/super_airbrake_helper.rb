@@ -6,6 +6,8 @@
 ENV["RAILS_ENV"] ||= "test"
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 
+# concurrent-ruby >= 1.3.5 不再載入 logger，Rails 6.1 以前要先 require（同 test/test_helper.rb）
+require "logger"
 require "minitest/autorun"
 require "minitest/mock"
 require "rails"

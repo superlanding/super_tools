@@ -10,7 +10,8 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 已換成 26.04，setup-ruby 在新映像只提供各系列最新的 patch（沒有 2.7.6），固定在原本的 24.04
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -66,5 +67,8 @@ jobs:
         with:
           ruby-version: '2.6.7'
           bundler-cache: true
-      - run: bundle exec ruby -e 'puts Gem.loaded_specs.values_at("airbrake", "airbrake-ruby", "actionpack", "activesupport", "sidekiq").map { |s| "#{s.name} #{s.version}" }'
+      - name: 版本
+        run: |
+          ruby -v
+          bundle exec ruby -e 'puts Gem.loaded_specs.values_at("airbrake", "airbrake-ruby", "actionpack", "activesupport", "sidekiq").map { |s| [s.name, s.version].join(" ") }'
       - run: bundle exec rake super_airbrake

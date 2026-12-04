@@ -16,6 +16,7 @@
   - 文件：[docs/super_airbrake.md](docs/super_airbrake.md)。
 - 開發相依新增 `airbrake`（`>= 13.0.1, < 14`）與 `sidekiq`（`>= 5, < 8`），只供測試使用；執行期相依不變。
 - 新增 `rake super_airbrake` 與 `gemfiles/super_airbrake_legacy.gemfile`（Ruby 2.6.7／Rails 5.2.8／airbrake 13.0.1／airbrake-ruby 6.1.0／Sidekiq 5.2.8）；CI 的 `test` job 改跑 `rake t super_airbrake`，並新增 `super_airbrake_legacy` job。`publish.yml` 發佈前的測試也一併跑 `rake super_airbrake`。
+- CI 的 `test` job 固定在 `ubuntu-24.04`：`ubuntu-latest` 換成 26.04 後 setup-ruby 沒有 Ruby 2.7.6，矩陣的 2.7.6 會直接失敗。
 
 ### Changed
 
