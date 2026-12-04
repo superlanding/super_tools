@@ -1,4 +1,4 @@
-# SuperAirbrake 的舊環境測試：對齊一頁商店（landing）的 Ruby 2.6.7／Rails 5.2.8／airbrake 13.0.1
+# SuperAirbrake 的舊環境測試：Ruby 2.6／Rails 5.2／airbrake 13
 # 不使用 gemspec：super_tools 4.x 要求 Ruby >= 2.7，這裡只測 lib/super_airbrake（不載入其他工具）
 # 執行：BUNDLE_GEMFILE=gemfiles/super_airbrake_legacy.gemfile bundle exec rake super_airbrake
 
@@ -12,4 +12,4 @@ gem "activesupport", "5.2.8"
 gem "airbrake", "13.0.1"
 gem "airbrake-ruby", "6.1.0"
 gem "sidekiq", "5.2.8"
-gem "rbtree3", "0.7.0" # 與 landing 的 Gemfile.lock 相同；0.7.1 在 Ruby 2.6 編譯失敗
+gem "rbtree3", "0.7.0" # 0.7.1 在 Ruby 2.6 編譯失敗

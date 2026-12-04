@@ -7,17 +7,23 @@
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-04
+
+### Changed
+
+- SuperAirbrake 文件與註解改為通用的相容性說明。無程式行為變更。
+
 ## [4.1.0] - 2026-12-04
 
 ### Added
 
-- 新增 `SuperAirbrake`（`require "super_airbrake"`，不會被 `require "super_tools"` 自動載入）：一頁商店、火箭快遞、EIP 共用的 Airbrake 設定 DSL。
+- 新增 `SuperAirbrake`（`require "super_airbrake"`，不會被 `require "super_tools"` 自動載入）：共用的 Airbrake 設定 DSL。
   - 內建規則：`blocklist`、`referer_blocklist`、`signal_exception`、`invalid_mime`、`retryable_jobs`、`performance_threshold`（預設開），`web_not_found`、`current_session`、`proxy_timeout`（預設關）；每條可 `rule`（開＋調參數）、`enable`、`disable`、`replace`。
   - 專案自訂：`ignore`（例外＋status／web／controller／controller_path／path／host／message／job／if／unless 條件）、`filter`、`performance_filter`、`use`、`SuperAirbrake.register` 自訂 `SuperAirbrake::Rule`、`after_install`、`airbrake` 逃生門；`query_stats = :skip_fast`。
   - 所有規則預設包 rescue（`safe = true`），`configure` 只能呼叫一次，`SuperAirbrake.explain` 列出目前規則；測試輔助 `SuperAirbrake::Testing`。
   - 文件：[docs/super_airbrake.md](docs/super_airbrake.md)。
 - 開發相依新增 `airbrake`（`>= 13.0.1, < 14`）與 `sidekiq`（`>= 5, < 8`），只供測試使用；執行期相依不變。
-- 新增 `rake super_airbrake` 與 `gemfiles/super_airbrake_legacy.gemfile`（Ruby 2.6.7／Rails 5.2.8／airbrake 13.0.1／airbrake-ruby 6.1.0／Sidekiq 5.2.8）；CI 的 `test` job 改跑 `rake t super_airbrake`，並新增 `super_airbrake_legacy` job。`publish.yml` 發佈前的測試也一併跑 `rake super_airbrake`。
+- 新增 `rake super_airbrake` 與 `gemfiles/super_airbrake_legacy.gemfile`（Ruby 2.6／Rails 5.2／airbrake 13 舊環境）；CI 的 `test` job 改跑 `rake t super_airbrake`，並新增 `super_airbrake_legacy` job。`publish.yml` 發佈前的測試也一併跑 `rake super_airbrake`。
 - CI 的 `test` job 固定在 `ubuntu-24.04`：`ubuntu-latest` 換成 26.04 後 setup-ruby 沒有 Ruby 2.7.6，矩陣的 2.7.6 會直接失敗。
 
 ### Changed
@@ -100,7 +106,9 @@
 | 0.0.17 – 0.0.21 | 2021-01-22 | 版本更新。 |
 | 0.0.25 – 0.0.26 | 2021-01-25 | 版本更新。 |
 
-[Unreleased]: https://github.com/superlanding/super_tools/compare/v4.0.3...HEAD
+[Unreleased]: https://github.com/superlanding/super_tools/compare/v4.1.1...HEAD
+[4.1.1]: https://github.com/superlanding/super_tools/compare/v4.1.0...v4.1.1
+[4.1.0]: https://github.com/superlanding/super_tools/compare/v4.0.3...v4.1.0
 [4.0.3]: https://github.com/superlanding/super_tools/compare/v4.0.2...v4.0.3
 [4.0.2]: https://github.com/superlanding/super_tools/compare/4.0.1...v4.0.2
 [4.0.1]: https://github.com/superlanding/super_tools/compare/v4.0.0...4.0.1
