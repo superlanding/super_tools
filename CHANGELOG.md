@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-04
+
 ### Added
 
 - 新增 `SuperAirbrake`（`require "super_airbrake"`，不會被 `require "super_tools"` 自動載入）：一頁商店、火箭快遞、EIP 共用的 Airbrake 設定 DSL。
