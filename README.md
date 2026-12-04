@@ -16,6 +16,7 @@ SuperTools 是 Super Landing 內部 Rails 專案共用的工具箱，把各專�
 | [`SuperZipcode`](#superzipcode) | 台灣地址 → 郵遞區號 |
 | [`SuperSearch`](#supersearch) | 以 Searchkick / Elasticsearch scroll API 遍歷大量搜尋結果 |
 | [`SuperInteraction`](#superinteraction) | 在 controller 組合要回傳給瀏覽器執行的 JS（alert、modal、reload…） |
+| [`SuperAirbrake`](#superairbrake) | 共用的 Airbrake 設定 DSL：敏感資料遮罩、雜訊忽略、效能門檻等規則可單獨開關／調參數／替換，也能加專案自訂規則（需另外 `require "super_airbrake"`） |
 
 ## 需求
 
@@ -340,6 +341,38 @@ end
 
 可串接的方法：`alert`、`modal`、`close`、`reload`、`redirect_to(url)`、`ajax_get(url)`、`modal_saved_reload(message)`、`modal_saved_rediret_to(message, url)`、`cmd(js_code)`；通知用 `bs_notice` / `bs_danger` / `bs_success`（Beyond 版是 `b_notice` / `b_danger` / `b_success`）。
 
+### SuperAirbrake
+
+把 Airbrake 的設定與 filter 收成一份 DSL，給一頁商店、火箭快遞、EIP 共用。`airbrake` 不是本 gem 的硬相依，`require "super_tools"` 也不會載入它；專案的 Gemfile 要自己有 `airbrake`（13.0.1 ～ 13.x），並在 initializer 明確 `require "super_airbrake"`。**完整教學見 [docs/super_airbrake.md](docs/super_airbrake.md)。**
+
+```ruby
+# config/initializers/airbrake.rb
+require "super_airbrake"
+
+SuperAirbrake.configure do |c|
+  c.project_id  = ENV["AIRBRAKE_PROJECT_ID"]     # id 或 key 任一為空 → 不呼叫 Airbrake.configure（規則照掛）
+  c.project_key = ENV["AIRBRAKE_PROJECT_KEY"]
+  c.performance_stats        = true
+  c.performance_threshold_ms = 1500             # 預設 1500：低於門檻的效能事件不上報
+
+  # 內建規則：開／關／調參數／整條換掉
+  c.rule    :web_not_found                       # 網頁 404 不報（預設關）
+  c.rule    :blocklist, keys: [:card_number]     # 額外遮罩的 key（預設已含 filter_parameters＋Authorization）
+  c.disable :referer_blocklist
+
+  # 專案自訂：宣告式忽略（條件之間 AND、陣列內 OR；常數給字串不會觸發 autoload）
+  c.ignore "ActiveRecord::RecordNotFound", name: :admin_not_found,
+           controller: "Admin::BaseController", controller_path: %r{\Aadmin/}
+  c.filter(:tag_tenant) { |notice| notice[:context][:tenant] = Current.tenant&.slug }
+end
+
+puts SuperAirbrake.explain   # 印出每條規則的開關、來源與參數
+```
+
+內建規則（名稱 → 預設）：`blocklist`（開）、`referer_blocklist`（開）、`signal_exception`（開）、`invalid_mime`（開）、`retryable_jobs`（開，有 Sidekiq 才掛）、`performance_threshold`（開）、`web_not_found`（關）、`current_session`（關）、`proxy_timeout`（關）。另有 `c.query_stats = :skip_fast`、`c.use`、`SuperAirbrake.register`、`c.replace`、`c.after_install` 與測試用的 `SuperAirbrake::Testing`，參數表與範例都在 [docs/super_airbrake.md](docs/super_airbrake.md)。
+
+相容性：`lib/super_airbrake/` 用 Ruby 2.6 相容語法、只依賴 `airbrake` 與 `active_support`，CI 另外在 Ruby 2.6.7／Rails 5.2.8／airbrake 13.0.1（一頁商店的環境）跑它的測試。一頁商店因為 Ruby／Rails 版本無法使用 4.x，會走 2.x 回植線（見文件第 10 節）。
+
 ## 開發與測試
 
 ```bash
@@ -349,7 +382,11 @@ cd super_tools
 # 選一個 gemfiles/ 底下的組合（命名：ruby_<版本>_rails_<版本>.gemfile）
 export BUNDLE_GEMFILE=$PWD/gemfiles/ruby_3.4_rails_8.1.gemfile
 bundle install
-bundle exec rake t        # 跑 test/**/*_test.rb
+bundle exec rake t                # 跑 test/**/*_test.rb（不含 test/super_airbrake）
+bundle exec rake super_airbrake   # 跑 SuperAirbrake 的測試（test/super_airbrake/**/*_test.rb）
+
+# SuperAirbrake 的舊環境（一頁商店：Ruby 2.6.7 / Rails 5.2.8 / airbrake 13.0.1）
+BUNDLE_GEMFILE=$PWD/gemfiles/super_airbrake_legacy.gemfile bundle exec rake super_airbrake
 ```
 
 - 測試框架是 Minitest + shoulda-context，測試資料在 `test/support/`。
