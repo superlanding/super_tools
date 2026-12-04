@@ -10,7 +10,8 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 已換成 26.04，setup-ruby 在新映像只提供各系列最新的 patch（沒有 2.7.6），固定在原本的 24.04
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -50,4 +51,24 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-      - run: bundle exec rake t
+      - run: bundle exec rake t super_airbrake
+
+  # SuperAirbrake 舊環境：對齊一頁商店（landing）的 Ruby 2.6.7 / Rails 5.2.8 / airbrake 13.0.1 / airbrake-ruby 6.1.0
+  # 只跑 test/super_airbrake（super_tools 4.x 本身要求 Ruby >= 2.7，舊環境不載入其他工具）
+  super_airbrake_legacy:
+    runs-on: ubuntu-22.04
+    env:
+      BUNDLE_GEMFILE: gemfiles/super_airbrake_legacy.gemfile
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 1
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '2.6.7'
+          bundler-cache: true
+      - name: 版本
+        run: |
+          ruby -v
+          bundle exec ruby -e 'puts Gem.loaded_specs.values_at("airbrake", "airbrake-ruby", "actionpack", "activesupport", "sidekiq").map { |s| [s.name, s.version].join(" ") }'
+      - run: bundle exec rake super_airbrake

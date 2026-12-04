@@ -30,6 +30,9 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "warning"
   spec.add_development_dependency "sqlite3", ">= 1.4", "< 2"
   spec.add_development_dependency "appraisal"
+  # SuperAirbrake 只在測試時需要；使用的專案自己的 Gemfile 本來就有 airbrake，這裡不加成硬相依
+  spec.add_development_dependency "airbrake", ">= 13.0.1", "< 14"
+  spec.add_development_dependency "sidekiq", ">= 5", "< 8"
 
   spec.add_dependency "rails", ">= 6.1", "< 8.2"
   spec.add_dependency "nokogiri", ">= 1.6"
