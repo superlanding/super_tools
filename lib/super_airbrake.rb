@@ -2,7 +2,7 @@
 
 # SuperAirbrake：把 Airbrake 的共用通報規則收在同一個地方，各專案只寫自己的差異。
 # 不會被 `require "super_tools"` 自動載入，使用的專案要自己 `require "super_airbrake"`。
-# 本目錄的程式維持 Ruby 2.6／ActiveSupport 5.2／airbrake 13.0.1 相容（一頁商店仍在這個組合）。
+# 本目錄的程式維持 Ruby 2.6／ActiveSupport 5.2／airbrake 13 相容。
 begin
   require "airbrake"
 rescue LoadError

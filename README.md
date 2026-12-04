@@ -343,7 +343,7 @@ end
 
 ### SuperAirbrake
 
-把 Airbrake 的設定與 filter 收成一份 DSL，給一頁商店、火箭快遞、EIP 共用。`airbrake` 不是本 gem 的硬相依，`require "super_tools"` 也不會載入它；專案的 Gemfile 要自己有 `airbrake`（13.0.1 ～ 13.x），並在 initializer 明確 `require "super_airbrake"`。**完整教學見 [docs/super_airbrake.md](docs/super_airbrake.md)。**
+把 Airbrake 的設定與 filter 收成一份 DSL，給各專案共用。`airbrake` 不是本 gem 的硬相依，`require "super_tools"` 也不會載入它；專案的 Gemfile 要自己有 `airbrake`（13.0.1 ～ 13.x），並在 initializer 明確 `require "super_airbrake"`。**完整教學見 [docs/super_airbrake.md](docs/super_airbrake.md)。**
 
 ```ruby
 # config/initializers/airbrake.rb
@@ -371,7 +371,7 @@ puts SuperAirbrake.explain   # 印出每條規則的開關、來源與參數
 
 內建規則（名稱 → 預設）：`blocklist`（開）、`referer_blocklist`（開）、`signal_exception`（開）、`invalid_mime`（開）、`retryable_jobs`（開，有 Sidekiq 才掛）、`performance_threshold`（開）、`web_not_found`（關）、`current_session`（關）、`proxy_timeout`（關）。另有 `c.query_stats = :skip_fast`、`c.use`、`SuperAirbrake.register`、`c.replace`、`c.after_install` 與測試用的 `SuperAirbrake::Testing`，參數表與範例都在 [docs/super_airbrake.md](docs/super_airbrake.md)。
 
-相容性：`lib/super_airbrake/` 用 Ruby 2.6 相容語法、只依賴 `airbrake` 與 `active_support`，CI 另外在 Ruby 2.6.7／Rails 5.2.8／airbrake 13.0.1（一頁商店的環境）跑它的測試。一頁商店因為 Ruby／Rails 版本無法使用 4.x，會走 2.x 回植線（見文件第 10 節）。
+相容性：`lib/super_airbrake/` 用 Ruby 2.6 相容語法、只依賴 `airbrake` 與 `active_support`。CI 另外在 Ruby 2.6／Rails 5.2／airbrake 13 跑舊環境測試。4.x 需要 Ruby >= 2.7、Rails >= 6.1；更舊的應用程式可用 2.x 維護線（見文件第 10 節）。
 
 ## 開發與測試
 
@@ -385,7 +385,7 @@ bundle install
 bundle exec rake t                # 跑 test/**/*_test.rb（不含 test/super_airbrake）
 bundle exec rake super_airbrake   # 跑 SuperAirbrake 的測試（test/super_airbrake/**/*_test.rb）
 
-# SuperAirbrake 的舊環境（一頁商店：Ruby 2.6.7 / Rails 5.2.8 / airbrake 13.0.1）
+# SuperAirbrake 的舊環境（Ruby 2.6 / Rails 5.2 / airbrake 13）
 BUNDLE_GEMFILE=$PWD/gemfiles/super_airbrake_legacy.gemfile bundle exec rake super_airbrake
 ```
 

@@ -6,8 +6,8 @@ require "super_airbrake_helper"
 class SuperAirbrakeIgnoreTest < Minitest::Test
   include SuperAirbrakeTestHelpers
 
-  # 一頁商店 PR #2344：只忽略後台（Admin::BaseController 且 admin/ 底下）的 RecordNotFound
-  def landing_admin_not_found
+  # 只忽略後台（Admin::BaseController 且 admin/ 底下）的 RecordNotFound
+  def admin_not_found
     install do |c|
       c.ignore "ActiveRecord::RecordNotFound", name: :admin_not_found,
                controller: "Admin::BaseController", controller_path: %r{\Aadmin/}
@@ -15,27 +15,27 @@ class SuperAirbrakeIgnoreTest < Minitest::Test
   end
 
   def test_2344_後台的_record_not_found_忽略
-    assert ignored?(landing_admin_not_found, SuperAirbrakeTestApp::RecordNotFound.new, controller: Admin::OrdersController.new)
+    assert ignored?(admin_not_found, SuperAirbrakeTestApp::RecordNotFound.new, controller: Admin::OrdersController.new)
   end
 
   def test_2344_前台同名_orders_controller_照報
-    refute ignored?(landing_admin_not_found, SuperAirbrakeTestApp::RecordNotFound.new, controller: Api::OrdersController.new)
+    refute ignored?(admin_not_found, SuperAirbrakeTestApp::RecordNotFound.new, controller: Api::OrdersController.new)
   end
 
   def test_2344_admin_payment_金流回呼不繼承後台_照報
-    refute ignored?(landing_admin_not_found, SuperAirbrakeTestApp::RecordNotFound.new, controller: Admin::Payment::BillingsController.new)
+    refute ignored?(admin_not_found, SuperAirbrakeTestApp::RecordNotFound.new, controller: Admin::Payment::BillingsController.new)
   end
 
   def test_2344_system_後台雖繼承_admin_base_但路徑不是_admin_照報
-    refute ignored?(landing_admin_not_found, SuperAirbrakeTestApp::RecordNotFound.new, controller: System::OrdersController.new)
+    refute ignored?(admin_not_found, SuperAirbrakeTestApp::RecordNotFound.new, controller: System::OrdersController.new)
   end
 
   def test_2344_後台的其他例外照報
-    refute ignored?(landing_admin_not_found, RuntimeError.new("boom"), controller: Admin::OrdersController.new)
+    refute ignored?(admin_not_found, RuntimeError.new("boom"), controller: Admin::OrdersController.new)
   end
 
   def test_2344_job_或沒有_controller_的_request_照報
-    notifier = landing_admin_not_found
+    notifier = admin_not_found
 
     refute ignored?(notifier, SuperAirbrakeTestApp::RecordNotFound.new)
     refute ignored?(notifier, SuperAirbrakeTestApp::RecordNotFound.new, rack_request: web_request)

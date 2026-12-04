@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # SuperAirbrake 的測試只載入 Rails 的 railties／actionpack、sidekiq 與 airbrake，不載入 super_tools 其他工具，
-# 所以也能在一頁商店的舊組合（Ruby 2.6.7／Rails 5.2.8／airbrake 13.0.1）下跑：
+# 所以也能在舊組合（Ruby 2.6／Rails 5.2／airbrake 13）下跑：
 #   BUNDLE_GEMFILE=gemfiles/super_airbrake_legacy.gemfile bundle exec rake super_airbrake
 ENV["RAILS_ENV"] ||= "test"
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
