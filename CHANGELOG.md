@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-04
+
+### Changed
+
+- SuperAirbrake 文件與註解改為通用的相容性說明。無程式行為變更。
+
 ## [4.1.0] - 2026-12-04
 
 ### Added
@@ -100,7 +106,9 @@
 | 0.0.17 – 0.0.21 | 2021-01-22 | 版本更新。 |
 | 0.0.25 – 0.0.26 | 2021-01-25 | 版本更新。 |
 
-[Unreleased]: https://github.com/superlanding/super_tools/compare/v4.0.3...HEAD
+[Unreleased]: https://github.com/superlanding/super_tools/compare/v4.1.1...HEAD
+[4.1.1]: https://github.com/superlanding/super_tools/compare/v4.1.0...v4.1.1
+[4.1.0]: https://github.com/superlanding/super_tools/compare/v4.0.3...v4.1.0
 [4.0.3]: https://github.com/superlanding/super_tools/compare/v4.0.2...v4.0.3
 [4.0.2]: https://github.com/superlanding/super_tools/compare/4.0.1...v4.0.2
 [4.0.1]: https://github.com/superlanding/super_tools/compare/v4.0.0...4.0.1
