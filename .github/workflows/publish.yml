@@ -116,3 +116,11 @@ jobs:
       # 透過 rubygems/configure-rubygems-credentials 取得短效 OIDC token，
       # 再執行 bundle exec rake release（build、建立並推送 vX.Y.Z tag、push gem）
       - uses: rubygems/release-gem@7f9650160c1a4e7989fdc9855807bdbd421d8b6b # v1.4.1
+        with:
+          await-release: false
+
+      # 這個 action 內建的 await 預設 300 秒，rubygems.org 索引有時會更久才更新。
+      # 關掉內建 await，改在這裡等 15 分鐘。
+      - name: Wait for release to propagate
+        timeout-minutes: 20
+        run: gem exec rubygems-await --timeout 900 pkg/*.gem
