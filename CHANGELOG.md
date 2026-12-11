@@ -7,6 +7,20 @@
 
 ## [Unreleased]
 
+## [4.1.2] - 2026-12-11
+
+### Changed
+
+- gemspec 的 `roo-xls` 從 `= 1.2.0` 放寬為 `>= 1.2.0, < 3`，讓使用端可以安裝 roo-xls 2.0.0（需要 Ruby >= 3.1；它依賴 roo 3.x，roo 3.x 依賴 rubyzip 3.x），不再被鎖在 rubyzip 2.x。Ruby 2.7／3.0 解出來仍是 roo-xls 1.2.0。相依版本由使用端的 `Gemfile.lock` 決定。
+
+### Security
+
+- 移除 rubyzip 2.x 的版本鎖（原本由 `roo-xls = 1.2.0` → `roo < 3` → `rubyzip < 3` 帶來），使用端可以升到 rubyzip >= 3.4.0。
+
+### Added
+
+- `SuperSpreadsheet::Loader` 補測試：格式錯誤的 `.xls`／`.xlsx`（改副檔名的文字檔、空檔、截斷檔、`.xls`／`.xlsx` 內容互換）一律回報「檔案格式錯誤」，不回傳資料。載入程式本身沒有改動。
+
 ## [4.1.1] - 2026-12-04
 
 ### Changed
@@ -106,7 +120,8 @@
 | 0.0.17 – 0.0.21 | 2021-01-22 | 版本更新。 |
 | 0.0.25 – 0.0.26 | 2021-01-25 | 版本更新。 |
 
-[Unreleased]: https://github.com/superlanding/super_tools/compare/v4.1.1...HEAD
+[Unreleased]: https://github.com/superlanding/super_tools/compare/v4.1.2...HEAD
+[4.1.2]: https://github.com/superlanding/super_tools/compare/v4.1.1...v4.1.2
 [4.1.1]: https://github.com/superlanding/super_tools/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/superlanding/super_tools/compare/v4.0.3...v4.1.0
 [4.0.3]: https://github.com/superlanding/super_tools/compare/v4.0.2...v4.0.3
