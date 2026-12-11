@@ -55,6 +55,8 @@ gem "reform-rails", github: "superlanding/reform-rails", tag: "v0.2.6.f"
 gemspec 對 `reform-rails` 沒有版本限制，所以消費端是否一定要用 fork 取決於你的表單用法；上面這行是本專案測試使用的設定。
 
 > `super_tools` 會一併安裝 `reform` 2.6.2、`dry-types` 1.5.1、`dry-logic` 1.2.0、`virtus`、`roo`、`roo-xls`、`spreadsheet`、`fast_excel`、`searchkick`、`warehouse_items` 等相依（精確版本見 [`super_tools.gemspec`](super_tools.gemspec)）。
+>
+> `roo-xls` 的限制是 `>= 1.2.0, < 3`：Ruby >= 3.1 會解出 roo-xls 2.0.0（連帶 roo 3.x、rubyzip 3.x）；Ruby 2.7／3.0 仍是 roo-xls 1.2.0（roo 2.x、rubyzip 2.x）。
 
 ## 設定
 

@@ -39,7 +39,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "csv"
   spec.add_dependency "fast_excel"
   spec.add_dependency "roo"
-  spec.add_dependency "roo-xls", "1.2.0"
+  spec.add_dependency "roo-xls", ">= 1.2.0", "< 3"
   spec.add_dependency "spreadsheet"
   spec.add_dependency "virtus", "~> 1.0.5"
   spec.add_dependency "forwardable"
